@@ -51,7 +51,7 @@ jobs:
           cp index.html style.css www/
           npm init -y
           npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "أنمي" "com.example.anmi" --web-dir www
+          npx cap init "Anmi" "com.example.anmi" --web-dir www
           npx cap add android
           npx cap sync android
 
@@ -59,17 +59,7 @@ jobs:
         run: |
           STRINGS_XML="android/app/src/main/res/values/strings.xml"
           if [ -f "$STRINGS_XML" ]; then
-            python3 -c '
-import pathlib, xml.etree.ElementTree as ET
-p = pathlib.Path("android/app/src/main/res/values/strings.xml")
-tree = ET.parse(p)
-root = tree.getroot()
-for el in root.findall("string"):
-    if el.attrib.get("name") in ("app_name", "title_activity_main", "package_name", "custom_url_scheme"):
-        if el.attrib.get("name") == "app_name":
-            el.text = "أنمي"
-tree.write(p, encoding="utf-8", xml_declaration=True)
-'
+            python3 -c 'import pathlib, xml.etree.ElementTree as ET; p=pathlib.Path("android/app/src/main/res/values/strings.xml"); t=ET.parse(p); [setattr(e,"text","أنمي") for e in t.getroot().findall("string") if e.attrib.get("name")=="app_name"]; t.write(p,encoding="utf-8",xml_declaration=True)'
           fi
 
       - name: Build Debug APK
@@ -83,4 +73,3 @@ tree.write(p, encoding="utf-8", xml_declaration=True)
         with:
           name: anmi-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
