@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0f16" />
+  <title>أنمي</title>
+
+  <!-- أيقونة التطبيق المدمجة بصيغة SVG -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M24 19l22 13-22 13V19z' fill='%23fff'/%3E%3Ccircle cx='46' cy='18' r='4' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237c5cff'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M24 19l22 13-22 13V19z' fill='%23fff'/%3E%3Ccircle cx='46' cy='18' r='4' fill='%2322c55e'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <!-- شعار SVG مدمج -->
+      <svg class="logo-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="شعار أنمي">
+        <defs>
+          <linearGradient id="anmGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#7c5cff" />
+            <stop offset="100%" stop-color="#38bdf8" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="16" fill="url(#anmGrad)" />
+        <path d="M24 19l22 13-22 13V19z" fill="#ffffff" />
+        <circle cx="46" cy="18" r="4" fill="#22c55e" />
+      </svg>
+      <div>
+        <h1>أنمي</h1>
+        <small>تتبع الحلقات • حفظ محلي</small>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="openAddBtn">+ إضافة عمل</button>
+      <button class="btn-success" id="exportBtn">تصدير</button>
+      <button id="importBtn">استيراد</button>
+      <input type="file" id="importFile" accept="application/json" hidden />
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats" id="stats"></section>
+    <section class="toolbar">
+      <input type="search" id="searchInput" placeholder="ابحث بالاسم أو الملاحظات..." />
+      <select id="typeFilter">
+        <option value="all">الكل</option>
+        <option value="أنمي">أنمي</option>
+        <option value="مسلسل">مسلسل</option>
+      </select>
+      <select id="statusFilter">
+        <option value="all">كل الحالات</option>
+        <option value="watching">قيد المشاهدة</option>
+        <option value="completed">مكتمل</option>
+        <option value="planned">قائمة الانتظار</option>
+      </select>
+      <button id="favFilterBtn">★ المفضلة</button>
+    </section>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <dialog id="itemDialog">
+    <form method="dialog" class="form-grid" id="itemForm">
+      <h3 id="dialogTitle" style="margin:0">إضافة عمل جديد</h3>
+      <input type="hidden" id="editId" />
+      <input type="text" id="titleInput" placeholder="اسم الأنمي أو المسلسل" required />
+      <div class="row-2">
+        <select id="typeInput">
+          <option value="أنمي">أنمي</option>
+          <option value="مسلسل">مسلسل</option>
+        </select>
+        <select id="statusInput">
+          <option value="watching">قيد المشاهدة</option>
+          <option value="completed">مكتمل</option>
+          <option value="planned">قائمة الانتظار</option>
+        </select>
+      </div>
+      <div class="row-2">
+        <input type="number" id="currentEpInput" min="0" placeholder="الحلقة الحالية" value="0" />
+        <input type="number" id="totalEpInput" min="0" placeholder="إجمالي الحلقات (0 = غير معروف)" value="0" />
+      </div>
+      <select id="ratingInput">
+        <option value="0">بدون تقييم</option>
+        <option value="5">★★★★★ (5)</option>
+        <option value="4">★★★★☆ (4)</option>
+        <option value="3">★★★☆☆ (3)</option>
+        <option value="2">★★☆☆☆ (2)</option>
+        <option value="1">★☆☆☆☆ (1)</option>
+      </select>
+      <textarea id="noteInput" rows="3" placeholder="ملاحظاتك أو أفضل لحظة..."></textarea>
+      <div class="dialog-actions">
+        <button type="button" id="closeDialogBtn">إلغاء</button>
+        <button type="submit" class="btn-primary">حفظ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'anm_tracker_data';
+    const seedData = [
+      { id: crypto.randomUUID(), title: 'Frieren', type: 'أنمي', status: 'watching', currentEp: 18, totalEp: 28, rating: 5, fav: true, note: 'موسيقى وتصوير سينمائي ممتاز' },
+      { id: crypto.randomUUID(), title: 'Severance', type: 'مسلسل', status: 'planned', currentEp: 0, totalEp: 19, rating: 4, fav: false, note: 'بانتظار جلسة مشاهدة طويلة' }
+    ];
+
+    let items = loadItems();
+    let onlyFav = false;
+
+    const els = {
+      grid: document.getElementById('grid'),
+      stats: document.getElementById('stats'),
+      search: document.getElementById('searchInput'),
+      typeFilter: document.getElementById('typeFilter'),
+      statusFilter: document.getElementById('statusFilter'),
+      favBtn: document.getElementById('favFilterBtn'),
+      dialog: document.getElementById('itemDialog'),
+      form: document.getElementById('itemForm'),
+      toast: document.getElementById('toast')
+    };
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return seedData;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : seedData;
+      } catch {
+        return seedData;
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2200);
+    }
+
+    function statusLabel(s) {
+      return s === 'completed' ? 'مكتمل' : s === 'planned' ? 'الانتظار' : 'قيد المشاهدة';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function renderStats() {
+      const totalEp = items.reduce((acc, x) => acc + (Number(x.currentEp) || 0), 0);
+      const completed = items.filter(x => x.status === 'completed').length;
+      const favs = items.filter(x => x.fav).length;
+      els.stats.innerHTML = `
+        <div class="stat"><div class="num">${items.length}</div><div class="lbl">إجمالي الأعمال</div></div>
+        <div class="stat"><div class="num">${totalEp}</div><div class="lbl">حلقات مشاهدة</div></div>
+        <div class="stat"><div class="num">${completed}</div><div class="lbl">أعمال مكتملة</div></div>
+        <div class="stat"><div class="num">${favs}</div><div class="lbl">المفضلة</div></div>
+      `;
+    }
+
+    function render() {
+      renderStats();
+      const q = els.search.value.trim().toLowerCase();
+      const t = els.typeFilter.value;
+      const s = els.statusFilter.value;
+
+      const filtered = items.filter(x => {
+        if (onlyFav && !x.fav) return false;
+        if (t !== 'all' && x.type !== t) return false;
+        if (s !== 'all' && x.status !== s) return false;
+        if (q && !`${x.title} ${x.note}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        els.grid.innerHTML = `<div class="empty">لا توجد نتائج مطابقة. أضف عملاً جديداً للبدء.</div>`;
+        return;
+      }
+
+      els.grid.innerHTML = filtered.map(x => {
+        const pct = x.totalEp > 0 ? Math.min(100, Math.round((x.currentEp / x.totalEp) * 100)) : 0;
+        const stars = x.rating ? '★'.repeat(x.rating) + '☆'.repeat(5 - x.rating) : 'غير مقيم';
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <h3 class="title">${escapeHtml(x.title)}</h3>
+                <div style="font-size:0.78rem; color:var(--muted)">${x.type} • ${statusLabel(x.status)}</div>
+              </div>
+              <span class="badge">${x.rating ? stars : 'جديد'}</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+            <div class="meta">
+              <span>الحلقة: ${x.currentEp}${x.totalEp ? ` / ${x.totalEp}` : ''}</span>
+              <span>${x.totalEp ? pct + '%' : 'مستمر'}</span>
+            </div>
+            <p class="note">${escapeHtml(x.note || '')}</p>
+            <div class="card-actions">
+              <button onclick="incEp('${x.id}')">+1 حلقة</button>
+              <button onclick="toggleFav('${x.id}')">${x.fav ? '★' : '☆'}</button>
+              <button onclick="openEdit('${x.id}')">تعديل</button>
+              <button class="btn-danger" onclick="removeItem('${x.id}')">حذف</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.incEp = (id) => {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      item.currentEp = Number(item.currentEp || 0) + 1;
+      if (item.totalEp > 0 && item.currentEp >= item.totalEp) {
+        item.currentEp = item.totalEp;
+        item.status = 'completed';
+      }
+      saveItems(); render(); showToast('تم تحديث الحلقة');
+    };
+
+    window.toggleFav = (id) => {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      item.fav = !item.fav;
+      saveItems(); render();
+    };
+
+    window.removeItem = (id) => {
+      items = items.filter(x => x.id !== id);
+      saveItems(); render(); showToast('تم الحذف');
+    };
+
+    window.openEdit = (id) => {
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('dialogTitle').textContent = 'تعديل العمل';
+      document.getElementById('editId').value = item.id;
+      document.getElementById('titleInput').value = item.title;
+      document.getElementById('typeInput').value = item.type;
+      document.getElementById('statusInput').value = item.status;
+      document.getElementById('currentEpInput').value = item.currentEp;
+      document.getElementById('totalEpInput').value = item.totalEp;
+      document.getElementById('ratingInput').value = item.rating;
+      document.getElementById('noteInput').value = item.note;
+      els.dialog.showModal();
+    };
+
+    document.getElementById('openAddBtn').addEventListener('click', () => {
+      document.getElementById('dialogTitle').textContent = 'إضافة عمل جديد';
+      els.form.reset();
+      document.getElementById('editId').value = '';
+      els.dialog.showModal();
+    });
+
+    document.getElementById('closeDialogBtn').addEventListener('click', () => els.dialog.close());
+
+    els.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const payload = {
+        id: id || crypto.randomUUID(),
+        title: document.getElementById('titleInput').value.trim(),
+        type: document.getElementById('typeInput').value,
+        status: document.getElementById('statusInput').value,
+        currentEp: Math.max(0, Number(document.getElementById('currentEpInput').value) || 0),
+        totalEp: Math.max(0, Number(document.getElementById('totalEpInput').value) || 0),
+        rating: Number(document.getElementById('ratingInput').value) || 0,
+        fav: id ? (items.find(x => x.id === id)?.fav || false) : false,
+        note: document.getElementById('noteInput').value.trim()
+      };
+      if (id) items = items.map(x => x.id === id ? payload : x);
+      else items.unshift(payload);
+      saveItems(); render(); els.dialog.close(); showToast('تم الحفظ بنجاح');
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'anm-backup.json';
+      a.click();
+      showToast('تم تصدير النسخة الاحتياطية');
+    });
+
+    const importFile = document.getElementById('importFile');
+    document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data)) throw new Error();
+        items = data;
+        saveItems(); render(); showToast('تم استيراد البيانات');
+      } catch {
+        showToast('ملف JSON غير صالح');
+      }
+      importFile.value = '';
+    });
+
+    els.favBtn.addEventListener('click', () => {
+      onlyFav = !onlyFav;
+      els.favBtn.classList.toggle('btn-primary', onlyFav);
+      render();
+    });
+
+    [els.search, els.typeFilter, els.statusFilter].forEach(el => el.addEventListener('input', render));
+    render();
+  </script>
+</body>
+</html>
